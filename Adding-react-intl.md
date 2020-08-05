@@ -93,6 +93,7 @@
   const { createServer } = require('http')
   const next = require('next')
   const routes = require('./routes')
++ const accepts = require('accepts')
 + const { getMessages, getLocaleDataScript } = require('./utils/intl')
 
   const port = parseInt(process.env.PORT, 10) || 3000
@@ -201,6 +202,7 @@ export default class MyDocument extends Document {
   import NProgress from 'nprogress'
   import Router from 'next/router'
 + import { createIntl, createIntlCache, RawIntlProvider } from 'react-intl'
++ import { getMessages } from 'utils/intl'
   import { GlobalMeta } from 'utils/meta'
   import { ApolloProvider } from '@apollo/client'
   import { initializeApollo, useApollo } from 'utils/apolloClient'
