@@ -26,7 +26,7 @@
   ["babel-plugin-module-resolver", { "root": ["./"] }],
 - ["babel-plugin-lodash"]
 + ["babel-plugin-lodash"],
-+ ["react-intl-auto", { "filebase": true }]
++ ["babel-plugin-react-intl-auto", { "filebase": true }]
 ],
 ```
 
