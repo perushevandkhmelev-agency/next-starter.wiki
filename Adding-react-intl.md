@@ -283,6 +283,17 @@ export default class MyDocument extends Document {
   export default App
 ```
 
+**utils/meta.js**
+```diff
+- export function GlobalMeta() {
++ export function GlobalMeta({ lang = 'ru' }) {
+    return (
+      <Helmet
+-       htmlAttributes={{ lang: 'ru' }}
++       htmlAttributes={{ lang }}
+        defaultTitle={defaultTitle}
+```
+
 ## Add code
 **utils/intl.js**
 ```javascript
