@@ -299,7 +299,7 @@ module.exports = {
       const localeFile = readFileSync(localeFilePath, 'utf8')
       return JSON.parse(localeFile)
     }
-    return null
+    return {}
   },
   // We need to expose React Intl's locale data on the request for the user's
   // locale. This function will also cache the scripts by lang in memory.
