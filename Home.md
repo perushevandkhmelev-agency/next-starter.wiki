@@ -5,7 +5,7 @@ The starter includes:
 - [next.js](https://github.com/vercel/next.js) + [next-routes](https://github.com/fridays/next-routes)
 - [styled-components](https://github.com/styled-components/styled-components) + [polished](https://github.com/styled-components/polished) + [normalize.css](https://github.com/necolas/normalize.css)
 - [apollo](https://github.com/apollographql/apollo-client) + [graphql](https://graphql.org/) + [babel-plugin-graphql-tag](https://github.com/gajus/babel-plugin-graphql-tag) + example of use
-- [react-helmet](https://github.com/nfl/react-helmet)
+- [react-helmet](https://github.com/nfl/react-helmet) + meta util
 - [nprogress](https://github.com/rstacruz/nprogress)
 - [babel-plugin-module-resolver](https://github.com/tleunen/babel-plugin-module-resolver)
 - [lodash](https://lodash.com/) + [babel-plugin-lodash](https://github.com/lodash/babel-plugin-lodash)
