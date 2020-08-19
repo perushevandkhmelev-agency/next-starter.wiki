@@ -249,7 +249,7 @@ export default class MyDocument extends Document {
 -     <>
 +     <RawIntlProvider value={intl}>
 -       <GlobalMeta />
-+       <GlobalMeta lang={locale} />
++       <GlobalMeta />
         <GlobalStyles />
         <IconFont />
         <ApolloProvider client={apolloClient}>
@@ -285,12 +285,19 @@ export default class MyDocument extends Document {
 
 **utils/meta.js**
 ```diff
-- export function GlobalMeta() {
-+ export function GlobalMeta({ lang = 'ru' }) {
+  import Helmet from 'react-helmet'
++ import { defineMessages, useIntl } from 'react-intl'
+  import { colors } from 'utils/styles'
+  import config from 'config'
+
+  ...
+
+  export function GlobalMeta() {
+    const { locale } = useIntl()
     return (
       <Helmet
 -       htmlAttributes={{ lang: 'ru' }}
-+       htmlAttributes={{ lang }}
++       htmlAttributes={{ lang: locale }}
         defaultTitle={defaultTitle}
 ```
 
