@@ -293,7 +293,7 @@ export default class MyDocument extends Document {
   ...
 
   export function GlobalMeta() {
-    const { locale } = useIntl()
++   const { locale } = useIntl()
     return (
       <Helmet
 -       htmlAttributes={{ lang: 'ru' }}
