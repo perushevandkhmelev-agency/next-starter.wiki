@@ -1,7 +1,8 @@
 1. `yarn remove @apollo/client babel-plugin-graphql-tag graphql`
 2. Delete `schemas` folder
 3. Delete `utils/apolloClient.js` file
-4. Edit `.babelrc`
+4. Delete `components/CinemaList.js` file
+5. Edit `.babelrc`
 ```diff
   "env": {
     "development": {
@@ -17,7 +18,7 @@
     }
   }
 ```
-5. Edit `pages/_app.js`
+6. Edit `pages/_app.js`
 ```diff
   import 'normalize.css'
   import NProgress from 'nprogress'
@@ -59,4 +60,4 @@
 
   export default App
 ```
-6. Remove any mentions and imports `@apollo/client`
+7. Remove any mentions and imports `@apollo/client`
