@@ -2,7 +2,7 @@ Welcome to the next-starter wiki!
 
 The starter includes:
 - [react](https://github.com/facebook/react)
-- [next.js](https://github.com/vercel/next.js) + [next-routes](https://github.com/fridays/next-routes)
+- [next.js](https://github.com/vercel/next.js) + [next-routes](https://github.com/fridays/next-routes) + [next-compose-plugins](https://github.com/cyrilwanner/next-compose-plugins) + [next-fonts](https://github.com/rohanray/next-fonts) + [next-images](https://github.com/twopluszero/next-images)
 - [styled-components](https://github.com/styled-components/styled-components) + [polished](https://github.com/styled-components/polished) + [normalize.css](https://github.com/necolas/normalize.css)
 - [apollo](https://github.com/apollographql/apollo-client) + [graphql](https://graphql.org/) + [babel-plugin-graphql-tag](https://github.com/gajus/babel-plugin-graphql-tag) + example of use
 - [react-helmet](https://github.com/nfl/react-helmet) + meta util
