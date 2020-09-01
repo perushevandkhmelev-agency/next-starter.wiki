@@ -42,12 +42,13 @@
 +  'intl-messageformat'
 + ])
 
+  const withPlugins = require('next-compose-plugins')
+  const withFonts = require('next-fonts')
+  const withImages = require('next-images')
 
-- module.exports = {
-+ module.exports = withTM({
+- module.exports = withPlugins([withImages, withFonts], {
++ module.exports = withPlugins([withImages, withFonts, withTM], {
   ...
-- }
-+ })
 ```
 
 **routes.js**
