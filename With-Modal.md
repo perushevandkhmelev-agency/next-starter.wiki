@@ -458,3 +458,22 @@ const Content = styled.div`
 
   export default App
 ```
+
+**utils/globalStyles.js**
+```diff
+  ...
+
+  body {
+    height: 100%;
+    font-family: ${fonts.main};
+    -webkit-font-smoothing: antialiased;
+  }
+
++ @media (max-width: ${dimensions.desktop - 1}px) {
++   body {
++     overflow: visible !important;
++   }
++ }
+
+  ...
+```
