@@ -427,16 +427,34 @@ const Content = styled.div`
 ```
 
 ## Modify code
-``` diff
-diff --git a/filea.extension b/fileb.extension
-index d28nd309d..b3nu834uj 111111
---- a/filea.extension
-+++ b/fileb.extension
-@@ -1,6 +1,6 @@
--oldLine
-+newLine
-```
-
-**components/Mount.js**
+**pages/_app.js**
 ```diff
+  ...
+  import { IconFont } from 'components/Icon'
++ import Mount from 'components/Mount'
++ import { ModalAnimation } from 'components/Modal'
+
+  ...
+
+  function App({ Component, pageProps }) {
+    const apolloClient = useApollo(pageProps.initialApolloState)
+
+    return (
+      <>
+        <GlobalMeta />
+        <GlobalStyles />
+        <IconFont />
++.      <ModalAnimation />
+        <ApolloProvider client={apolloClient}>
++         <Mount>
+            <Component {...pageProps} />
++         </Mount>
+        </ApolloProvider>
+      </>
+    )
+  }
+
+  ...
+
+  export default App
 ```
