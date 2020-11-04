@@ -442,32 +442,23 @@ extractReactIntlMessages(locales, input, translationsDirectory, { defaultLocale 
 ## Example
 ```javascript
 import styled from 'styled-components'
-import Icon from 'components/Icon'
-import CinemaList from 'components/CinemaList'
 import { defineMessages, useIntl } from 'react-intl'
 
 const messages = defineMessages({
   hello: 'Добро пожаловать в Next.js!'
 })
 
-function Main() {
+function IntlExample() {
   const { locale, formatMessage } = useIntl()
   console.log(locale)
   return (
-    <>
-      <div>
-        {formatMessage(messages.hello)} <Heart name="heart" />
-      </div>
-      <CinemaList />
-    </>
+    <div>
+      {formatMessage(messages.hello)}
+    </div>
   )
 }
 
-export default Main
-
-const Heart = styled(Icon)`
-  color: red;
-`
+export default IntlExample
 ```
 
 ## Generating translation files
