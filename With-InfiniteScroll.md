@@ -68,6 +68,7 @@ import { useState } from 'react'
 import { useQuery } from '@apollo/client'
 import { QUERY_NEWS_ITEMS } from 'schemas/news'
 import InfiniteScroll from 'components/InfiniteScroll'
+import NProgress from 'nprogress'
 
 export const queryVariables = {
   limit: 9,
@@ -85,6 +86,7 @@ function News({ initialNews }) {
   const news = loading ? initialNews.newsitems : data.newsitems
 
   const fetchMoreData = async () => {
+    NProgress.start()
     setFetchMoreLoading(true)
     await fetchMore({
       variables: {
@@ -100,6 +102,7 @@ function News({ initialNews }) {
       }
     })
     setFetchMoreLoading(false)
+    NProgress.done()
   }
 
   return (
