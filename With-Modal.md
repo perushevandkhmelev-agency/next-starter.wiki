@@ -477,3 +477,40 @@ const Content = styled.div`
 
   ...
 ```
+
+## Example
+**modals/test.js**
+```javascript
+import Modal from 'components/Modal'
+
+function TestModal({ name }) {
+  return (
+    <Modal>Hello {name}!</Modal>
+  )
+}
+
+export default TestModal
+```
+
+**pages/withModal.js**
+```javascript
+import { useContext } from 'react'
+import { MountContext } from 'components/Mount'
+import TestModal from 'modals/test'
+
+function WithModalPage() {
+  const mount = useContext(MountContext)
+  const handleClick = () => mount.push(TestModal, { props: { name: 'Max' } })
+
+  return (
+    <>
+      <div>
+        With modal page.
+      </div>
+      <button onClick={handleClick}>open modal</button>
+    </>
+  )
+}
+
+export default WithModalPage
+```
