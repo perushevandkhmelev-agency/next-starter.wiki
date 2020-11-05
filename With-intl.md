@@ -1,6 +1,85 @@
 ## Install dependencies
-1. `yarn add @formatjs/intl-relativetimeformat accepts intl intl-locales-supported react-intl next-transpile-modules babel-plugin-react-intl-auto`
+1. `yarn add accepts intl react-intl next-transpile-modules babel-plugin-react-intl-auto @formatjs/intl-pluralrules @formatjs/intl-numberformat @formatjs/intl-datetimeformat @formatjs/intl-relativetimeformat`
 2. `yarn add extract-react-intl-messages --dev`
+
+## Warning
+To get the language, it will use the standard routing from [next.js](https://nextjs.org/docs/routing/introduction).
+
+**Please transfer `/pages/index.js` to `/pages/[lang]/index.js`**
+
+## Add code
+**supportedLanguages.js**
+```javascript
+module.exports = ['ru', 'en']
+```
+
+**utils/intl.js**
+```javascript
+// We need to load and expose the translations on the request for the user's
+// locale. These will only be used in production, in dev the `defaultMessage` in
+// each message description in the source code will be used.
+export function getMessages(locale) {
+  const { readFileSync, existsSync } = require('fs')
+  const localeFilePath = `./intl/translations/${locale}.json`
+  if (existsSync(localeFilePath)) {
+    const localeFile = readFileSync(localeFilePath, 'utf8')
+    return JSON.parse(localeFile)
+  }
+  return {}
+}
+```
+
+**intl/index.js**
+```javascript
+const extractReactIntlMessages = require('extract-react-intl-messages')
+const supportedLanguages = require('../supportedLanguages')
+const remove = require('lodash/remove')
+
+const input = '!(node_modules)/**/*.js'
+const translationsDirectory = 'intl/translations'
+const defaultLocale = 'ru'
+
+extractReactIntlMessages(
+  remove(supportedLanguages, function (item) {
+    return item !== defaultLocale
+  }),
+  input,
+  translationsDirectory,
+  {
+    defaultLocale
+  }
+).then(() => {
+  console.log(`translations in ${translationsDirectory} folder`)
+})
+
+```
+
+**intl/translations/en.json**
+```json
+{}
+```
+
+**pages/index.js**
+```javascript
+import supportedLanguages from 'supportedLanguages'
+
+const dev = process.env.NODE_ENV !== 'production'
+
+function LangPage() {
+  return null
+}
+
+LangPage.getInitialProps = ({ req, res }) => {
+  const accepts = require('accepts')
+  const accept = accepts(req)
+  const locale = accept.language(dev ? ['ru'] : supportedLanguages)
+  res.setHeader('Cache-Control', 'no-cache, private, no-store, must-revalidate, max-stale=0, post-check=0, pre-check=0')
+  res.writeHead(302, { Location: `/${locale}` })
+  res.end()
+}
+
+export default LangPage
+```
 
 ## Modify code
 **package.json**
@@ -32,12 +111,12 @@
 
 **next.config.js**
 ```diff
-  require('dotenv').config()
 + const withTM = require('next-transpile-modules')([
++  '@formatjs/intl-pluralrules',
++  '@formatjs/intl-numberformat',
++  '@formatjs/intl-datetimeformat',
 +  '@formatjs/intl-relativetimeformat',
-+  '@formatjs/intl-utils',
 +  'react-intl',
-+  'intl-format-cache',
 +  'intl-messageformat-parser',
 +  'intl-messageformat'
 + ])
@@ -51,97 +130,10 @@
   ...
 ```
 
-**routes.js**
-```diff
-- // routes.add('example', '/example/:slug')
-+    routes
-+      .add('index', '/:locale?')
-+ //   .add('example', '/:locale?/example/:slug')
-```
-
-**server.js**
-```diff
-  require('dotenv').config()
-  require('isomorphic-unfetch')
-
-+ const areIntlLocalesSupported = require('intl-locales-supported').default
-+
-+ const supportedLanguages = ['ru', 'en']
-+
-+ // Polyfill Node with `Intl` that has data for all locales.
-+ // See: https://formatjs.io/guides/runtime-environments/#server
-+ if (global.Intl) {
-+   // Determine if the built-in `Intl` has the locale data we need.
-+   if (!areIntlLocalesSupported(supportedLanguages)) {
-+     // `Intl` exists, but it doesn't have the data we need, so load the
-+     // polyfill and patch the constructors we need with the polyfills.
-+     const IntlPolyfill = require('intl')
-+     Intl.NumberFormat = IntlPolyfill.NumberFormat
-+     Intl.DateTimeFormat = IntlPolyfill.DateTimeFormat
-+     Intl.__disableRegExpRestore = IntlPolyfill.__disableRegExpRestore
-+   }
-+ } else {
-+   // No `Intl`, so use and load the polyfill.
-+   global.Intl = require('intl')
-+ }
-+
-+ // Fix: https://github.com/vercel/next.js/issues/11777
-+ // See related issue: https://github.com/andyearnshaw/Intl.js/issues/308
-+ if (Intl.__disableRegExpRestore) {
-+   Intl.__disableRegExpRestore()
-+ }
-+
-  const { createServer } = require('http')
-  const next = require('next')
-  const routes = require('./routes')
-+ const accepts = require('accepts')
-+ const { getMessages, getLocaleDataScript } = require('./utils/intl')
-
-  const port = parseInt(process.env.PORT, 10) || 3000
-  const dev = process.env.NODE_ENV !== 'production'
-  const app = next({ dev })
-+ const appHandler = app.getRequestHandler()
-+
-- const handler = routes.getRequestHandler(app)
-+ const routesHandler = routes.getRequestHandler(app, ({ req, res, route, query }) => {
-+   if (~supportedLanguages.indexOf(query.locale)) {
-+     const locale = query.locale
-+     req.locale = locale
-+     req.localeDataScript = getLocaleDataScript(locale)
-+     req.messages = getMessages(locale)
-+     app.render(req, res, route.page, query)
-+   } else {
-+     appHandler(req, res)
-+   }
-+ })
-
-  app.prepare().then(() => {
-    createServer((req, res) => {
-+     // Redirect to user's locale or ru for development
-+     if (req.url === '/') {
-+       const accept = accepts(req)
-+       const locale = accept.language(dev ? ['ru'] : supportedLanguages)
-+       res.setHeader(
-+         'Cache-Control',
-+         'no-cache, private, no-store, must-revalidate, max-stale=0, post-check=0, pre-check=0'
-+       )
-+       res.writeHead(302, { Location: `/${locale}` })
-+       res.end()
-+       return
-+     }
-
--     handler(req, res)
-+     routesHandler(req, res)
-    }).listen(port, (err) => {
-      if (err) throw err
-      console.log(`> Ready on http://localhost:${port}`)
-    })
-  })
-```
-
 **pages/_document.js**
 ```diff
 ...
++ import { getMessages } from 'utils/intl'
 
 export default class MyDocument extends Document {
   static async getInitialProps(ctx) {
@@ -157,8 +149,9 @@ export default class MyDocument extends Document {
       const initialProps = await Document.getInitialProps(ctx)
 
 +     const {
-+       req: { locale, localeDataScript, messages }
++       query: { lang }
 +     } = ctx
++     const messages = getMessages(lang)
 
       return {
         ...initialProps,
@@ -170,8 +163,7 @@ export default class MyDocument extends Document {
           </>
 -       )
 +       ),
-+       locale,
-+       localeDataScript,
++       locale: lang,
 +       messages
       }
     } finally {
@@ -187,9 +179,9 @@ export default class MyDocument extends Document {
         <Head>{this.helmetHeadComponents}</Head>
         <body {...this.helmetBodyAttrComponents}>
           <Main />
-+         <script dangerouslySetInnerHTML={{ __html: this.props.localeDataScript }} />
 +         <script dangerouslySetInnerHTML={{ __html: `window.__intl__ = ${JSON.stringify(this.props.messages)}` }} />
           <NextScript />
++         <script src={`https://cdn.polyfill.io/v2/polyfill.min.js?features=Intl.~locale.${this.props.locale}`} />
         </body>
       </Html>
     )
@@ -199,6 +191,23 @@ export default class MyDocument extends Document {
 
 **pages/_app.js**
 ```diff
++ import(/* webpackChunkName: "intl-pluralrules" */ '@formatjs/intl-pluralrules/polyfill')
++ import(/* webpackChunkName: "intl-pluralrules" */ '@formatjs/intl-pluralrules/locale-data/ru')
++ import(/* webpackChunkName: "intl-pluralrules" */ '@formatjs/intl-pluralrules/locale-data/en')
+
++ import(/* webpackChunkName: "intl-numberformat" */ '@formatjs/intl-numberformat/polyfill')
++ import(/* webpackChunkName: "intl-numberformat" */ '@formatjs/intl-numberformat/locale-data/ru')
++ import(/* webpackChunkName: "intl-numberformat" */ '@formatjs/intl-numberformat/locale-data/en')
+
++ import(/* webpackChunkName: "intl-datetimeformat" */ '@formatjs/intl-datetimeformat/polyfill')
++ import(/* webpackChunkName: "intl-datetimeformat" */ '@formatjs/intl-datetimeformat/add-all-tz')
++ import(/* webpackChunkName: "intl-datetimeformat" */ '@formatjs/intl-datetimeformat/locale-data/ru')
++ import(/* webpackChunkName: "intl-datetimeformat" */ '@formatjs/intl-datetimeformat/locale-data/en')
+
++ import(/* webpackChunkName: "intl-relativetimeformat" */ '@formatjs/intl-relativetimeformat/polyfill')
++ import(/* webpackChunkName: "intl-relativetimeformat" */ '@formatjs/intl-relativetimeformat/locale-data/ru')
++ import(/* webpackChunkName: "intl-relativetimeformat" */ '@formatjs/intl-relativetimeformat/locale-data/en')
+
   import 'normalize.css'
   import NProgress from 'nprogress'
   import Router from 'next/router'
@@ -209,6 +218,8 @@ export default class MyDocument extends Document {
   import { initializeApollo, useApollo } from 'utils/apolloClient'
   import GlobalStyles from 'utils/globalStyles'
   import { IconFont } from 'components/Icon'
++ import Error from 'next/error'
++ import supportedLanguages from 'supportedLanguages'
 
   Router.events.on('routeChangeStart', () => NProgress.start())
   Router.events.on('routeChangeComplete', () => NProgress.done())
@@ -245,12 +256,15 @@ export default class MyDocument extends Document {
 +     },
 +     cache
 +   )
++
++   if (pageProps.statusCode === 404) {
++     return <Error statusCode={404} />
++   }
 
     return (
 -     <>
 +     <RawIntlProvider value={intl}>
--       <GlobalMeta />
-+       <GlobalMeta />
+        <GlobalMeta />
         <GlobalStyles />
         <IconFont />
         <ApolloProvider client={apolloClient}>
@@ -266,10 +280,15 @@ export default class MyDocument extends Document {
 
 +   const {
 +     req,
-+     query: { locale }
++     query: { lang }
 +   } = ctx
++
 +   if (req) {
 +     messagesCache = getMessages(locale)
++   }
+
++   if (!supportedLanguages.includes(lang)) {
++     Object.assign(pageProps, { statusCode: 404 })
 +   }
 
     if (Component.getInitialProps) {
@@ -278,7 +297,7 @@ export default class MyDocument extends Document {
     }
 
 -   return { pageProps }
-+   return { pageProps, locale }
++   return { pageProps, locale: lang }
   }
 
   export default App
@@ -300,58 +319,6 @@ export default class MyDocument extends Document {
 -       htmlAttributes={{ lang: 'ru' }}
 +       htmlAttributes={{ lang: locale }}
         defaultTitle={defaultTitle}
-```
-
-## Add code
-**utils/intl.js**
-```javascript
-const localeDataCache = new Map()
-
-module.exports = {
-  // We need to load and expose the translations on the request for the user's
-  // locale. These will only be used in production, in dev the `defaultMessage` in
-  // each message description in the source code will be used.
-  getMessages(locale) {
-    const { readFileSync, existsSync } = require('fs')
-    const localeFilePath = `./intl/translations/${locale}.json`
-    if (existsSync(localeFilePath)) {
-      const localeFile = readFileSync(localeFilePath, 'utf8')
-      return JSON.parse(localeFile)
-    }
-    return {}
-  },
-  // We need to expose React Intl's locale data on the request for the user's
-  // locale. This function will also cache the scripts by lang in memory.
-  getLocaleDataScript(locale) {
-    const { readFileSync } = require('fs')
-    const lang = locale.split('-')[0]
-    if (!localeDataCache.has(lang)) {
-      const localeDataFile = require.resolve(`@formatjs/intl-relativetimeformat/locale-data/${lang}`)
-      const localeDataScript = readFileSync(localeDataFile, 'utf8')
-      localeDataCache.set(lang, localeDataScript)
-    }
-    return localeDataCache.get(lang)
-  }
-}
-```
-
-**intl/index.js**
-```javascript
-const extractReactIntlMessages = require('extract-react-intl-messages')
-
-const locales = ['en']
-const input = '!(node_modules)/**/*.js'
-const translationsDirectory = 'intl/translations'
-const defaultLocale = 'ru'
-
-extractReactIntlMessages(locales, input, translationsDirectory, { defaultLocale }).then(() => {
-  console.log(`translations in ${translationsDirectory} folder`)
-})
-```
-
-**intl/translations/en.json**
-```json
-{}
 ```
 
 ## Apollo Accept-Language header
@@ -429,7 +396,7 @@ extractReactIntlMessages(locales, input, translationsDirectory, { defaultLocale 
 
     if (Component.getInitialProps) {
 -     const apolloClient = initializeApollo()
-+     const apolloClient = initializeApollo({}, locale)
++     const apolloClient = initializeApollo({}, lang)
       Object.assign(pageProps, await Component.getInitialProps({ ...ctx, apolloClient }))
     }
 
