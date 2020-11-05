@@ -1,7 +1,7 @@
 1. `yarn remove @apollo/client babel-plugin-graphql-tag graphql`
 2. Delete `schemas` folder
 3. Delete `utils/apolloClient.js` file
-4. Delete `components/CinemaList.js` file
+4. Delete `components/ApolloCinemaListExample.js` file
 5. Edit `.babelrc`
 ```diff
   "env": {
