@@ -1,5 +1,7 @@
 ## Install dependencies
-`yarn add react-redux redux redux-api-middleware redux-devtools-extension redux-object redux-thunk query-string next-redux-wrapper json-api-normalizer`
+Basic: `yarn add react-redux redux redux-devtools-extension redux-thunk next-redux-wrapper`
+With api: `yarn add redux-api-middleware redux-object query-string json-api-normalizer`
+All: `yarn add react-redux redux redux-api-middleware redux-devtools-extension redux-object redux-thunk query-string next-redux-wrapper json-api-normalizer`
 
 ## Add code
 **utils/redux.js**
