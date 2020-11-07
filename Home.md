@@ -11,3 +11,4 @@ The starter includes:
 - [lodash](https://lodash.com/) + [babel-plugin-lodash](https://github.com/lodash/babel-plugin-lodash)
 - [prettier](https://prettier.io/), [core-js](https://github.com/zloirock/core-js), [pm2](https://pm2.keymetrics.io/)
 - configured to add icons via fontello
+- eslint & stylelint
