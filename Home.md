@@ -7,8 +7,7 @@ The starter includes:
 - [apollo](https://github.com/apollographql/apollo-client) + [graphql](https://graphql.org/) + [babel-plugin-graphql-tag](https://github.com/gajus/babel-plugin-graphql-tag) + example of use
 - [react-helmet](https://github.com/nfl/react-helmet) + meta util
 - [nprogress](https://github.com/rstacruz/nprogress)
-- [babel-plugin-module-resolver](https://github.com/tleunen/babel-plugin-module-resolver)
 - [lodash](https://lodash.com/) + [babel-plugin-lodash](https://github.com/lodash/babel-plugin-lodash)
-- [prettier](https://prettier.io/), [core-js](https://github.com/zloirock/core-js), [pm2](https://pm2.keymetrics.io/)
+- [prettier](https://prettier.io/), [pm2](https://pm2.keymetrics.io/)
 - configured to add icons via fontello
 - eslint & stylelint
